@@ -1,0 +1,91 @@
+:root {
+  /* Light Theme Variables */
+  --bg-primary: #ffffff;
+  --bg-secondary: #f9fafb;
+  --bg-tertiary: #f3f4f6;
+  
+  --border-color: #e5e7eb;
+  --border-hover: #d1d5db;
+  
+  --text-primary: #111827;
+  --text-secondary: #4b5563;
+  --text-tertiary: #9ca3af;
+  
+  --accent-color: #000000;
+  --accent-hover: #222222;
+  --accent-light: #f3f4f6;
+  
+  /* Status Colors */
+  --todo-bg: #f3f4f6;
+  --todo-text: #374151;
+  --progress-bg: #eff6ff;
+  --progress-text: #1e40af;
+  --review-bg: #fffbeb;
+  --review-text: #92400e;
+  --done-bg: #f0fdf4;
+  --done-text: #166534;
+  --deferred-bg: #faf5ff;
+  --deferred-text: #6b21a8;
+  
+  /* Priority Colors */
+  --priority-low-bg: #f3f4f6;
+  --priority-low-text: #4b5563;
+  --priority-medium-bg: #fffbeb;
+  --priority-medium-text: #92400e;
+  --priority-high-bg: #fef2f2;
+  --priority-high-text: #991b1b;
+
+  /* Sizes and Radius */
+  --radius-sm: 4px;
+  --radius-md: 6px;
+  --radius-lg: 8px;
+  
+  --shadow-sm: 0 1px 2px 0 rgba(0, 0, 0, 0.05);
+  --shadow-md: 0 4px 6px -1px rgba(0, 0, 0, 0.05), 0 2px 4px -1px rgba(0, 0, 0, 0.03);
+  --shadow-lg: 0 10px 15px -3px rgba(0, 0, 0, 0.04), 0 4px 6px -2px rgba(0, 0, 0, 0.02);
+  
+  --transition: all 0.12s cubic-bezier(0.4, 0, 0.2, 1);
+  --sidebar-width: 240px;
+}
+
+[data-theme="dark"] {
+  /* Dark Theme Variables */
+  --bg-primary: #0a0a0c;
+  --bg-secondary: #121215;
+  --bg-tertiary: #1a1a1f;
+  
+  --border-color: #26262b;
+  --border-hover: #3a3a42;
+  
+  --text-primary: #f4f4f5;
+  --text-secondary: #a1a1aa;
+  --text-tertiary: #71717a;
+  
+  --accent-color: #ffffff;
+  --accent-hover: #e4e4e7;
+  --accent-light: #1a1a1f;
+  
+  /* Status Colors */
+  --todo-bg: #1a1a1f;
+  --todo-text: #a1a1aa;
+  --progress-bg: rgba(30, 64, 175, 0.15);
+  --progress-text: #93c5fd;
+  --review-bg: rgba(146, 64, 14, 0.15);
+  --review-text: #fde047;
+  --done-bg: rgba(22, 101, 52, 0.15);
+  --done-text: #86efac;
+  --deferred-bg: rgba(107, 33, 168, 0.15);
+  --deferred-text: #e9d5ff;
+  
+  /* Priority Colors */
+  --priority-low-bg: #1a1a1f;
+  --priority-low-text: #a1a1aa;
+  --priority-medium-bg: rgba(146, 64, 14, 0.15);
+  --priority-medium-text: #fde047;
+  --priority-high-bg: rgba(153, 27, 27, 0.15);
+  --priority-high-text: #fca5a5;
+  
+  --shadow-sm: 0 1px 2px 0 rgba(0, 0, 0, 0.5);
+  --shadow-md: 0 4px 6px -1px rgba(0, 0, 0, 0.5), 0 2px 4px -1px rgba(0, 0, 0, 0.4);
+  --shadow-lg: 0 10px 15px -3px rgba(0, 0, 0, 0.6), 0 4px 6px -2px rgba(0, 0, 0, 0.45);
+}
