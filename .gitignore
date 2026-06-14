@@ -1,4 +1,4 @@
-# Logs
+# логины
 logs
 *.log
 npm-debug.log*
@@ -12,7 +12,7 @@ dist
 dist-ssr
 *.local
 
-# Editor directories and files
+# Редактор каталогов и файлов
 .vscode/*
 !.vscode/extensions.json
 .idea
