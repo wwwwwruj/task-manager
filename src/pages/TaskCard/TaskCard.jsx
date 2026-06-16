@@ -39,7 +39,7 @@ export const TaskCard = () => {
 
   const task = tasks.find(t => t.id === id);
 
-  // Users lookup
+  // Поиск пользователей
   const usersMap = React.useMemo(() => {
     return users.reduce((acc, user) => {
       acc[user.id] = user;
@@ -47,7 +47,7 @@ export const TaskCard = () => {
     }, {});
   }, [users]);
 
-  // Local editing states
+  // Локальные состояния редактирования
   const [isEditingTitle, setIsEditingTitle] = useState(false);
   const [editedTitle, setEditedTitle] = useState(task?.title || '');
   const [isEditingDesc, setIsEditingDesc] = useState(false);
@@ -57,7 +57,7 @@ export const TaskCard = () => {
   const [newChecklistItemText, setNewChecklistItemText] = useState('');
   const [activeTab, setActiveTab] = useState('comments'); // 'comments' | 'history'
 
-  // @mention states
+  //@mention заявляет
   const [showMentionSuggestions, setShowMentionSuggestions] = useState(false);
   const [mentionQuery, setMentionQuery] = useState('');
 
@@ -73,23 +73,23 @@ export const TaskCard = () => {
     );
   }
 
-  // Permissions based on user role
+  // Права доступа зависят от роли пользователя.
   const isGuest = currentUser?.role === 'guest';
   const isAdminOrManager = currentUser?.role === 'admin' || currentUser?.role === 'manager';
   const isAssignee = task.assigneeId === currentUser?.id;
   const isCoAssignee = task.coAssignees?.includes(currentUser?.id);
   
-  // Can edit parameters if not guest
+  // Можно редактировать параметры, если вы не гость.
   const canEdit = !isGuest;
-  // Can delete task if admin or manager
+  // Можно удалить задачу, если вы админ или менеджер
   const canDelete = isAdminOrManager;
 
-  // Checklist progress calculations
+  // Контрольный список расчетов прогресса
   const totalItems = task.checklists?.length || 0;
   const completedItems = task.checklists?.filter(i => i.completed).length || 0;
   const checklistPercentage = totalItems > 0 ? Math.round((completedItems / totalItems) * 100) : 0;
 
-  // Handlers for task parameters
+  // Обработчики параметров задачи
   const handleUpdateField = (key, value) => {
     if (!canEdit) return;
     dispatch(updateTask({
@@ -123,7 +123,7 @@ export const TaskCard = () => {
     }
   };
 
-  // Checklist action handlers
+  // Обработчики действий контрольного списка
   const handleToggleChecklist = (itemId) => {
     if (isGuest) return;
     dispatch(toggleChecklistItem({
@@ -153,7 +153,7 @@ export const TaskCard = () => {
     }));
   };
 
-  // Co-assignee changes
+  // Изменения в назначении соисполнителя
   const handleCoAssigneeChange = (userId) => {
     if (!canEdit) return;
     let updatedCoAssignees = [...(task.coAssignees || [])];
@@ -165,12 +165,12 @@ export const TaskCard = () => {
     handleUpdateField('coAssignees', updatedCoAssignees);
   };
 
-  // Comments action handlers
+  // Обработчики действий комментариев
   const handleCommentChange = (e) => {
     const value = e.target.value;
     setNewCommentText(value);
 
-    // Simplistic @mention trigger
+    // Упрощенный триггер @mention
     const words = value.split(' ');
     const lastWord = words[words.length - 1];
     if (lastWord.startsWith('@')) {
@@ -199,13 +199,13 @@ export const TaskCard = () => {
     setNewCommentText('');
   };
 
-  // Simulated File Uploads
+  // Имитация загрузки файлов
   const handleFileUpload = (e) => {
     if (isGuest) return;
     const file = e.target.files[0];
     if (!file) return;
 
-    // Simulate metadata
+    // Имитация метаданных
     const sizeKB = Math.round(file.size / 1024);
     const sizeString = sizeKB > 1024 
       ? `${(sizeKB / 1024).toFixed(1)} MB` 
@@ -218,7 +218,7 @@ export const TaskCard = () => {
       fileType: file.type,
       currentUser
     }));
-    // Reset file input value
+    //Сбросить значение входного файла
     e.target.value = '';
   };
 
@@ -231,16 +231,16 @@ export const TaskCard = () => {
     }));
   };
 
-  // Filter mention suggestions
+  // Фильтр предложений @упоминаний
   const mentionSuggestions = users.filter(u => 
     u.username.toLowerCase().includes(mentionQuery) && u.id !== currentUser?.id
   );
 
   return (
     <div className="task-card-page">
-      {/* Back link & Actions Header */}
+      {/* Обратная ссылка и заголовок «Действия» */}
       <div className="task-card-header">
-        <button className="back-btn" onClick={() => navigate('/tasks')}>
+        <button className="back-btn" onClick={() => navigate("/tasks")}>
           <ArrowLeft size={16} />
           <span>Назад к списку</span>
         </button>
@@ -254,72 +254,81 @@ export const TaskCard = () => {
       </div>
 
       <div className="task-card-body">
-        {/* LEFT COLUMN: Title, Desc, Checklist, Attachments, Comments/History */}
+        {/* ЛЕВАЯ КОЛОНКА: Заголовок, Описание, Контрольный список, Вложения, Комментарии/История */}
         <div className="task-card-left-column">
-          {/* Title Editor */}
+          {/* Редактор названий */}
           <div className="task-title-section">
             <span className="task-id-badge">{task.id}</span>
             {isEditingTitle ? (
               <div className="title-edit-box">
-                <input 
-                  type="text" 
-                  className="form-input title-input" 
-                  value={editedTitle} 
+                <input
+                  type="text"
+                  className="form-input title-input"
+                  value={editedTitle}
                   onChange={(e) => setEditedTitle(e.target.value)}
                   onBlur={handleTitleSubmit}
-                  onKeyDown={(e) => e.key === 'Enter' && handleTitleSubmit()}
+                  onKeyDown={(e) => e.key === "Enter" && handleTitleSubmit()}
                   autoFocus
                 />
               </div>
             ) : (
-              <h2 
-                className={`task-detail-title ${canEdit ? 'editable' : ''}`}
+              <h2
+                className={`task-detail-title ${canEdit ? "editable" : ""}`}
                 onClick={() => canEdit && setIsEditingTitle(true)}
-                title={canEdit ? "Нажмите для редактирования названия" : undefined}
+                title={
+                  canEdit ? "Нажмите для редактирования названия" : undefined
+                }
               >
                 {task.title}
               </h2>
             )}
           </div>
 
-          {/* Description Editor */}
+          {/* Редактор описания */}
           <div className="task-description-section">
             <h3 className="section-title">Описание</h3>
             {isEditingDesc ? (
               <div className="desc-edit-box">
-                <textarea 
-                  className="form-input form-textarea desc-textarea" 
-                  value={editedDesc} 
+                <textarea
+                  className="form-input form-textarea desc-textarea"
+                  value={editedDesc}
                   onChange={(e) => setEditedDesc(e.target.value)}
                   onBlur={handleDescSubmit}
                   autoFocus
                 />
                 <div className="desc-edit-actions">
-                  <span className="helper-text">Кликните вне поля для сохранения</span>
+                  <span className="helper-text">
+                    Кликните вне поля для сохранения
+                  </span>
                 </div>
               </div>
             ) : (
-              <p 
-                className={`task-detail-desc ${canEdit ? 'editable' : ''} ${!task.description ? 'empty' : ''}`}
+              <p
+                className={`task-detail-desc ${canEdit ? "editable" : ""} ${!task.description ? "empty" : ""}`}
                 onClick={() => canEdit && setIsEditingDesc(true)}
-                title={canEdit ? "Нажмите для редактирования описания" : undefined}
+                title={
+                  canEdit ? "Нажмите для редактирования описания" : undefined
+                }
               >
-                {task.description || (canEdit ? 'Добавить описание...' : 'Описание отсутствует')}
+                {task.description ||
+                  (canEdit ? "Добавить описание..." : "Описание отсутствует")}
               </p>
             )}
           </div>
 
-          {/* Checklist Area */}
+          {/* Редактор чек-листа */}
           <div className="task-checklist-section">
             <div className="checklist-section-header">
               <h3 className="section-title">Чек-лист (Подзадачи)</h3>
-              {totalItems > 0 && <span className="checklist-pct">{checklistPercentage}%</span>}
+              {totalItems > 0 && (
+                <span className="checklist-pct">{checklistPercentage}%</span>
+              )}
             </div>
 
             {totalItems > 0 && (
               <div className="checklist-progress-bar-container">
-                <div 
-                  className="checklist-progress-bar" 
+                <div
+                  className="checklist-progress-bar"
                   style={{ width: `${checklistPercentage}%` }}
                 ></div>
               </div>
@@ -328,18 +337,22 @@ export const TaskCard = () => {
             <div className="checklist-items-list">
               {task.checklists?.map((item) => (
                 <div key={item.id} className="checklist-item-row">
-                  <label className={`checklist-item-label ${isGuest ? 'disabled' : ''}`}>
-                    <input 
-                      type="checkbox" 
-                      checked={item.completed} 
+                  <label
+                    className={`checklist-item-label ${isGuest ? "disabled" : ""}`}
+                  >
+                    <input
+                      type="checkbox"
+                      checked={item.completed}
                       onChange={() => handleToggleChecklist(item.id)}
                       disabled={isGuest}
                     />
-                    <span className={item.completed ? 'completed' : ''}>{item.text}</span>
+                    <span className={item.completed ? "completed" : ""}>
+                      {item.text}
+                    </span>
                   </label>
                   {!isGuest && (
-                    <button 
-                      type="button" 
+                    <button
+                      type="button"
                       className="btn-icon delete-chk-btn"
                       onClick={() => handleDeleteChecklist(item.id)}
                       title="Удалить подзадачу"
@@ -352,38 +365,48 @@ export const TaskCard = () => {
             </div>
 
             {!isGuest && (
-              <form onSubmit={handleAddChecklist} className="add-checklist-item-form">
-                <input 
-                  type="text" 
-                  placeholder="Добавить подзадачу..." 
+              <form
+                onSubmit={handleAddChecklist}
+                className="add-checklist-item-form"
+              >
+                <input
+                  type="text"
+                  placeholder="Добавить подзадачу..."
                   className="form-input input-sm"
                   value={newChecklistItemText}
                   onChange={(e) => setNewChecklistItemText(e.target.value)}
                 />
-                <button type="submit" className="btn btn-secondary btn-icon-only">
+                <button
+                  type="submit"
+                  className="btn btn-secondary btn-icon-only"
+                >
                   <Plus size={14} />
                 </button>
               </form>
             )}
           </div>
 
-          {/* Attachments Area */}
+          {/* Область вложений */}
           <div className="task-attachments-section">
             <h3 className="section-title">Вложения</h3>
-            
+
             <div className="attachments-list">
               {task.attachments?.length === 0 ? (
-                <span className="no-attachments-text">Нет прикрепленных файлов</span>
+                <span className="no-attachments-text">
+                  Нет прикрепленных файлов
+                </span>
               ) : (
                 task.attachments?.map((file) => (
                   <div key={file.id} className="attachment-file-card">
                     <Paperclip size={14} className="file-icon" />
                     <div className="file-details">
-                      <span className="file-name" title={file.name}>{file.name}</span>
+                      <span className="file-name" title={file.name}>
+                        {file.name}
+                      </span>
                       <span className="file-size">{file.size}</span>
                     </div>
                     {!isGuest && (
-                      <button 
+                      <button
                         className="btn-icon delete-file-btn"
                         onClick={() => handleDeleteAttachment(file.id)}
                         title="Удалить вложение"
@@ -401,9 +424,9 @@ export const TaskCard = () => {
                 <label className="btn btn-secondary file-upload-label">
                   <Paperclip size={14} />
                   <span>Прикрепить файл</span>
-                  <input 
-                    type="file" 
-                    className="hidden-file-input" 
+                  <input
+                    type="file"
+                    className="hidden-file-input"
                     onChange={handleFileUpload}
                   />
                 </label>
@@ -411,19 +434,19 @@ export const TaskCard = () => {
             )}
           </div>
 
-          {/* Tabs for Comments and History Log */}
+          {/* Вкладки для комментариев и истории изменений */}
           <div className="task-activity-section">
             <div className="activity-tabs-header">
-              <button 
-                className={`activity-tab-btn ${activeTab === 'comments' ? 'active' : ''}`}
-                onClick={() => setActiveTab('comments')}
+              <button
+                className={`activity-tab-btn ${activeTab === "comments" ? "active" : ""}`}
+                onClick={() => setActiveTab("comments")}
               >
                 <MessageSquare size={14} />
                 Комментарии ({task.comments?.length || 0})
               </button>
-              <button 
-                className={`activity-tab-btn ${activeTab === 'history' ? 'active' : ''}`}
-                onClick={() => setActiveTab('history')}
+              <button
+                className={`activity-tab-btn ${activeTab === "history" ? "active" : ""}`}
+                onClick={() => setActiveTab("history")}
               >
                 <History size={14} />
                 История изменений
@@ -431,12 +454,14 @@ export const TaskCard = () => {
             </div>
 
             <div className="activity-tab-body">
-              {activeTab === 'comments' ? (
+              {activeTab === "comments" ? (
                 /* COMMENTS TAB */
                 <div className="comments-tab-content">
                   <div className="comments-list">
                     {task.comments?.length === 0 ? (
-                      <span className="no-activity-text">Нет комментариев к задаче</span>
+                      <span className="no-activity-text">
+                        Нет комментариев к задаче
+                      </span>
                     ) : (
                       task.comments?.map((comment) => (
                         <div key={comment.id} className="comment-bubble">
@@ -445,9 +470,15 @@ export const TaskCard = () => {
                               {comment.userAvatar}
                             </div>
                             <div className="comment-meta">
-                              <span className="comment-username">{comment.userName}</span>
+                              <span className="comment-username">
+                                {comment.userName}
+                              </span>
                               <span className="comment-role">
-                                {usersMap[comment.userId]?.role === 'admin' ? 'Админ' : usersMap[comment.userId]?.role === 'manager' ? 'Менеджер' : 'Разработчик'}
+                                {usersMap[comment.userId]?.role === "admin"
+                                  ? "Админ"
+                                  : usersMap[comment.userId]?.role === "manager"
+                                    ? "Менеджер"
+                                    : "Разработчик"}
                               </span>
                               <span className="comment-date">
                                 {formatDateTime(comment.createdAt)}
@@ -456,11 +487,15 @@ export const TaskCard = () => {
                           </div>
                           <div className="comment-text">
                             {/* Simple text formatting to highlight @mentions */}
-                            {comment.text.split(' ').map((word, i) => {
-                              if (word.startsWith('@')) {
-                                return <strong key={i} className="mention-highlight">{word} </strong>;
+                            {comment.text.split(" ").map((word, i) => {
+                              if (word.startsWith("@")) {
+                                return (
+                                  <strong key={i} className="mention-highlight">
+                                    {word}{" "}
+                                  </strong>
+                                );
                               }
-                              return word + ' ';
+                              return word + " ";
                             })}
                           </div>
                         </div>
@@ -471,40 +506,52 @@ export const TaskCard = () => {
                   {!isGuest && (
                     <form onSubmit={handleAddComment} className="comment-form">
                       <div className="comment-input-wrapper">
-                        <textarea 
-                          placeholder="Напишите комментарий... (Используйте @ для упоминания)" 
+                        <textarea
+                          placeholder="Напишите комментарий... (Используйте @ для упоминания)"
                           className="form-input form-textarea comment-input"
                           value={newCommentText}
                           onChange={handleCommentChange}
                         />
-                        {showMentionSuggestions && mentionSuggestions.length > 0 && (
-                          <div className="mention-suggestions-box">
-                            {mentionSuggestions.map((u) => (
-                              <button
-                                key={u.id}
-                                type="button"
-                                className="mention-suggestion-item"
-                                onClick={() => handleSelectMention(u.username)}
-                              >
-                                <span className="mention-sug-avatar">{u.avatar}</span>
-                                <span className="mention-sug-name">{u.name} (@{u.username})</span>
-                              </button>
-                            ))}
-                          </div>
-                        )}
+                        {showMentionSuggestions &&
+                          mentionSuggestions.length > 0 && (
+                            <div className="mention-suggestions-box">
+                              {mentionSuggestions.map((u) => (
+                                <button
+                                  key={u.id}
+                                  type="button"
+                                  className="mention-suggestion-item"
+                                  onClick={() =>
+                                    handleSelectMention(u.username)
+                                  }
+                                >
+                                  <span className="mention-sug-avatar">
+                                    {u.avatar}
+                                  </span>
+                                  <span className="mention-sug-name">
+                                    {u.name} (@{u.username})
+                                  </span>
+                                </button>
+                              ))}
+                            </div>
+                          )}
                       </div>
-                      <button type="submit" className="btn btn-primary btn-sm comment-submit-btn">
+                      <button
+                        type="submit"
+                        className="btn btn-primary btn-sm comment-submit-btn"
+                      >
                         Отправить
                       </button>
                     </form>
                   )}
                 </div>
               ) : (
-                /* HISTORY TAB (Audit Log) */
+                /* ВКЛАДКА ИСТОРИИ (ЖУРНАЛ АУДИТА) */
                 <div className="history-tab-content">
                   <div className="history-timeline">
                     {(task.history || []).length === 0 ? (
-                      <span className="no-activity-text">История изменений отсутствует</span>
+                      <span className="no-activity-text">
+                        История изменений отсутствует
+                      </span>
                     ) : (
                       task.history.map((log) => (
                         <div key={log.id} className="timeline-item">
@@ -527,41 +574,47 @@ export const TaskCard = () => {
           </div>
         </div>
 
-        {/* RIGHT COLUMN: Sidebar metadata */}
+        {/* ПРАВАЯ КОЛОНКА: Боковая панель метаданных */}
         <div className="task-card-right-column">
           <div className="metadata-card">
             <h3 className="metadata-card-title">Параметры задачи</h3>
 
             <div className="metadata-fields-list">
-              {/* Project */}
+              {/* Проект */}
               <div className="metadata-field-row">
                 <span className="metadata-field-label">
                   <Tag size={14} /> Проект
                 </span>
                 <div className="metadata-field-value">
-                  <select 
-                    className="form-select select-xs" 
-                    value={task.project} 
-                    onChange={(e) => handleUpdateField('project', e.target.value)}
+                  <select
+                    className="form-select select-xs"
+                    value={task.project}
+                    onChange={(e) =>
+                      handleUpdateField("project", e.target.value)
+                    }
                     disabled={!canEdit}
                   >
-                    {projects.map(p => (
-                      <option key={p.id} value={p.name}>{p.name}</option>
+                    {projects.map((p) => (
+                      <option key={p.id} value={p.name}>
+                        {p.name}
+                      </option>
                     ))}
                   </select>
                 </div>
               </div>
 
-              {/* Status */}
+              {/* статус */}
               <div className="metadata-field-row">
                 <span className="metadata-field-label">
                   <CheckSquare size={14} /> Статус
                 </span>
                 <div className="metadata-field-value">
-                  <select 
-                    className="form-select select-xs" 
-                    value={task.status} 
-                    onChange={(e) => handleUpdateField('status', e.target.value)}
+                  <select
+                    className="form-select select-xs"
+                    value={task.status}
+                    onChange={(e) =>
+                      handleUpdateField("status", e.target.value)
+                    }
                     disabled={!canEdit}
                   >
                     <option value="todo">К выполнению</option>
@@ -573,16 +626,18 @@ export const TaskCard = () => {
                 </div>
               </div>
 
-              {/* Priority */}
+              {/* Приоритет */}
               <div className="metadata-field-row">
                 <span className="metadata-field-label">
                   <AlertCircle size={14} /> Приоритет
                 </span>
                 <div className="metadata-field-value">
-                  <select 
-                    className="form-select select-xs" 
-                    value={task.priority} 
-                    onChange={(e) => handleUpdateField('priority', e.target.value)}
+                  <select
+                    className="form-select select-xs"
+                    value={task.priority}
+                    onChange={(e) =>
+                      handleUpdateField("priority", e.target.value)
+                    }
                     disabled={!canEdit}
                   >
                     <option value="low">Низкий</option>
@@ -592,53 +647,62 @@ export const TaskCard = () => {
                 </div>
               </div>
 
-              {/* Assignee */}
+              {/* Исполнитель */}
               <div className="metadata-field-row">
                 <span className="metadata-field-label">
                   <User size={14} /> Исполнитель
                 </span>
                 <div className="metadata-field-value">
-                  <select 
-                    className="form-select select-xs" 
-                    value={task.assigneeId || ''} 
-                    onChange={(e) => handleUpdateField('assigneeId', e.target.value || null)}
+                  <select
+                    className="form-select select-xs"
+                    value={task.assigneeId || ""}
+                    onChange={(e) =>
+                      handleUpdateField("assigneeId", e.target.value || null)
+                    }
                     disabled={!canEdit}
                   >
                     <option value="">Не назначен</option>
-                    {users.map(u => (
-                      <option key={u.id} value={u.id}>{u.name}</option>
+                    {users.map((u) => (
+                      <option key={u.id} value={u.id}>
+                        {u.name}
+                      </option>
                     ))}
                   </select>
                 </div>
               </div>
 
-              {/* Due Date */}
+              {/* Дедлайн */}
               <div className="metadata-field-row">
                 <span className="metadata-field-label">
                   <Calendar size={14} /> Дедлайн
                 </span>
                 <div className="metadata-field-value">
-                  <input 
-                    type="date" 
-                    className="form-input select-xs" 
-                    value={task.dueDate || ''} 
-                    onChange={(e) => handleUpdateField('dueDate', e.target.value || null)}
+                  <input
+                    type="date"
+                    className="form-input select-xs"
+                    value={task.dueDate || ""}
+                    onChange={(e) =>
+                      handleUpdateField("dueDate", e.target.value || null)
+                    }
                     disabled={!canEdit}
                   />
                 </div>
               </div>
 
-              {/* Tags */}
+              {/* Теги */}
               <div className="metadata-field-row vertical">
                 <span className="metadata-field-label">Теги (запятая)</span>
                 <div className="metadata-field-value">
-                  <input 
-                    type="text" 
-                    className="form-input select-xs tags-input" 
-                    value={task.tags?.join(', ') || ''} 
+                  <input
+                    type="text"
+                    className="form-input select-xs tags-input"
+                    value={task.tags?.join(", ") || ""}
                     onChange={(e) => {
-                      const tagsArray = e.target.value.split(',').map(t => t.trim()).filter(t => t.length > 0);
-                      handleUpdateField('tags', tagsArray);
+                      const tagsArray = e.target.value
+                        .split(",")
+                        .map((t) => t.trim())
+                        .filter((t) => t.length > 0);
+                      handleUpdateField("tags", tagsArray);
                     }}
                     placeholder="Напр. Bug, UI"
                     disabled={!canEdit}
@@ -647,13 +711,16 @@ export const TaskCard = () => {
               </div>
             </div>
 
-            {/* Co-assignees Checkboxes inside sidebar */}
+            {/* Соисполнители */}
             <div className="metadata-coassignees-box">
               <h4 className="coassignees-title">Соисполнители</h4>
               <div className="coassignees-checkbox-list">
                 {users.map((user) => (
-                  <label key={user.id} className={`coassignee-checkbox-row ${!canEdit ? 'disabled' : ''}`}>
-                    <input 
+                  <label
+                    key={user.id}
+                    className={`coassignee-checkbox-row ${!canEdit ? "disabled" : ""}`}
+                  >
+                    <input
                       type="checkbox"
                       checked={task.coAssignees?.includes(user.id) || false}
                       onChange={() => handleCoAssigneeChange(user.id)}
@@ -665,10 +732,14 @@ export const TaskCard = () => {
               </div>
             </div>
 
-            {/* Date Details */}
+            {/* Детали дат */}
             <div className="metadata-dates">
-              <div>Создана: <span>{formatDate(task.createdAt)}</span></div>
-              <div>Обновлена: <span>{formatDate(task.updatedAt)}</span></div>
+              <div>
+                Создана: <span>{formatDate(task.createdAt)}</span>
+              </div>
+              <div>
+                Обновлена: <span>{formatDate(task.updatedAt)}</span>
+              </div>
             </div>
           </div>
         </div>

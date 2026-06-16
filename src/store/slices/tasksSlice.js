@@ -37,7 +37,7 @@ const tasksSlice = createSlice({
     addTask: (state, action) => {
       const { task, currentUser } = action.payload;
       
-      // Generate unique ID
+      // Генерация уникального ID задачи
       const numericIds = state.tasks
         .map(t => parseInt(t.id.replace('TSK-', '')))
         .filter(id => !isNaN(id));
@@ -67,7 +67,7 @@ const tasksSlice = createSlice({
       state.tasks.unshift(newTask);
       saveToLocalStorage('tm_tasks', state.tasks);
 
-      // Create notification
+      // Создание уведомления для назначенного исполнителя, если он не является создателем
       if (task.assigneeId && task.assigneeId !== currentUser.id) {
         state.notifications.unshift({
           id: `n_${Date.now()}`,
@@ -85,35 +85,38 @@ const tasksSlice = createSlice({
 
     updateTask: (state, action) => {
       const { taskId, updates, currentUser } = action.payload;
-      const taskIndex = state.tasks.findIndex(t => t.id === taskId);
+      const taskIndex = state.tasks.findIndex((t) => t.id === taskId);
       if (taskIndex === -1) return;
 
       const task = state.tasks[taskIndex];
       const timestamp = new Date().toISOString();
       const historyEntries = [];
 
-      // Detect status change
+      // Обнаруживать изменение статуса
       if (updates.status && updates.status !== task.status) {
         const statusNames = {
-          todo: 'К выполнению',
-          progress: 'В работе',
-          review: 'На проверке',
-          done: 'Завершена',
-          deferred: 'Отложена'
+          todo: "К выполнению",
+          progress: "В работе",
+          review: "На проверке",
+          done: "Завершена",
+          deferred: "Отложена",
         };
         historyEntries.push({
           id: `h_${Date.now()}_status`,
           userId: currentUser.id,
           userName: currentUser.name,
           action: `изменил(а) статус на "${statusNames[updates.status]}"`,
-          timestamp
+          timestamp,
         });
 
-        // Notify creator or assignees
-        const notifyTargets = [task.creatorId, task.assigneeId, ...task.coAssignees]
-          .filter(uid => uid && uid !== currentUser.id);
+        // Уведомить создателя или правопреемников
+        const notifyTargets = [
+          task.creatorId,
+          task.assigneeId,
+          ...task.coAssignees,
+        ].filter((uid) => uid && uid !== currentUser.id);
 
-        notifyTargets.forEach(uid => {
+        notifyTargets.forEach((uid) => {
           state.notifications.unshift({
             id: `n_${Date.now()}_status_${uid}`,
             taskId: task.id,
@@ -122,19 +125,19 @@ const tasksSlice = createSlice({
             userName: currentUser.name,
             action: `изменил(а) статус на "${statusNames[updates.status]}"`,
             createdAt: timestamp,
-            read: false
+            read: false,
           });
         });
       }
 
-      // Detect assignee change
+      // Обнаруживать изменение исполнителя
       if (updates.assigneeId && updates.assigneeId !== task.assigneeId) {
         historyEntries.push({
           id: `h_${Date.now()}_assignee`,
           userId: currentUser.id,
           userName: currentUser.name,
-          action: 'изменил(а) исполнителя',
-          timestamp
+          action: "изменил(а) исполнителя",
+          timestamp,
         });
 
         if (updates.assigneeId !== currentUser.id) {
@@ -144,23 +147,23 @@ const tasksSlice = createSlice({
             taskTitle: task.title,
             userId: currentUser.id,
             userName: currentUser.name,
-            action: 'назначил(а) вас исполнителем задачи',
+            action: "назначил(а) вас исполнителем задачи",
             createdAt: timestamp,
-            read: false
+            read: false,
           });
         }
       }
 
-      // Update basic fields
+      // Обнаруживать изменения в соисполнителях
       state.tasks[taskIndex] = {
         ...task,
         ...updates,
-        updatedAt: timestamp.split('T')[0],
-        history: [...(task.history || []), ...historyEntries]
+        updatedAt: timestamp.split("T")[0],
+        history: [...(task.history || []), ...historyEntries],
       };
 
-      saveToLocalStorage('tm_tasks', state.tasks);
-      saveToLocalStorage('tm_notifications', state.notifications);
+      saveToLocalStorage("tm_tasks", state.tasks);
+      saveToLocalStorage("tm_notifications", state.notifications);
     },
 
     deleteTask: (state, action) => {
@@ -169,7 +172,7 @@ const tasksSlice = createSlice({
       saveToLocalStorage('tm_tasks', state.tasks);
     },
 
-    // Checklist reducers
+    // Редукторы контрольного списка
     toggleChecklistItem: (state, action) => {
       const { taskId, itemId, currentUser } = action.payload;
       const task = state.tasks.find(t => t.id === taskId);
@@ -181,7 +184,7 @@ const tasksSlice = createSlice({
       item.completed = !item.completed;
       task.updatedAt = new Date().toISOString().split('T')[0];
 
-      // Add to history
+      // Добавить в историю
       task.history.push({
         id: `h_${Date.now()}_chk`,
         userId: currentUser.id,
@@ -207,7 +210,7 @@ const tasksSlice = createSlice({
       task.checklists.push(newItem);
       task.updatedAt = new Date().toISOString().split('T')[0];
 
-      // Add history
+      // Добавить в историю
       task.history.push({
         id: `h_${Date.now()}_chka`,
         userId: currentUser.id,
@@ -243,7 +246,7 @@ const tasksSlice = createSlice({
       saveToLocalStorage('tm_tasks', state.tasks);
     },
 
-    // Comments reducers
+    // Редукторы комментариев
     addComment: (state, action) => {
       const { taskId, text, currentUser } = action.payload;
       const task = state.tasks.find(t => t.id === taskId);
@@ -262,7 +265,7 @@ const tasksSlice = createSlice({
       task.comments.push(newComment);
       task.updatedAt = timestamp.split('T')[0];
 
-      // Add history
+      // Добавить в историю
       task.history.push({
         id: `h_${Date.now()}_comm`,
         userId: currentUser.id,
@@ -273,20 +276,20 @@ const tasksSlice = createSlice({
 
       saveToLocalStorage('tm_tasks', state.tasks);
 
-      // Create notification for mentioned users or assignee/creator
+      // Обработка упоминаний в комментариях для уведомлений
       const mentionedUsernames = (text.match(/@\w+/g) || []).map(m => m.substring(1));
       
       const notifyTargets = new Set();
       
-      // If someone is mentioned
+      // если кто-то будет упомянут
       mentionedUsernames.forEach(username => {
-        // Find user id by username
-        // (Just notification mapping for all users who are not current user)
-        // For simplicity, find user in general state. In React we can search.
-        // We will just create notification items, filtering out the sender.
+        // Найти идентификатор пользователя по имени пользователя
+        // Для простоты поиска пользователя в общем состоянии. В React мы можем искать.
+        // В реальном приложении мы бы использовали глобальный список пользователей из состояния authSlice.
+        // Для демонстрации мы будем использовать фиктивный список пользователей.
       });
 
-      // Simple: notify creator and assignee if they are not the sender
+      // Уведомления для создателя и исполнителя задачи, если они не являются текущим пользователем
       if (task.creatorId && task.creatorId !== currentUser.id) notifyTargets.add(task.creatorId);
       if (task.assigneeId && task.assigneeId !== currentUser.id) notifyTargets.add(task.assigneeId);
       task.coAssignees.forEach(uid => {
@@ -309,7 +312,7 @@ const tasksSlice = createSlice({
       saveToLocalStorage('tm_notifications', state.notifications);
     },
 
-    // Notification actions
+    // Редуктор для отметки уведомления как прочитанного
     markNotificationRead: (state, action) => {
       const notificationId = action.payload;
       const notification = state.notifications.find(n => n.id === notificationId);
@@ -324,7 +327,7 @@ const tasksSlice = createSlice({
       saveToLocalStorage('tm_notifications', state.notifications);
     },
 
-    // Attachments reducers
+    // Редукторы вложений
     addAttachment: (state, action) => {
       const { taskId, fileName, fileSize, fileType, currentUser } = action.payload;
       const task = state.tasks.find(t => t.id === taskId);

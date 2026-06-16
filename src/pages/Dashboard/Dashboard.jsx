@@ -47,10 +47,10 @@ export const Dashboard = () => {
     }, {});
   }, [users]);
 
-  // Date constants
+  // Константы даты
   const todayStr = new Date().toISOString().split('T')[0];
 
-  // 1. KPI Calculations
+  // 1. Расчеты ключевых показателей эффективности
   const totalTasks = tasks.length;
   const activeTasks = tasks.filter(t => t.status !== 'done' && t.status !== 'deferred').length;
   
@@ -61,8 +61,8 @@ export const Dashboard = () => {
   const completedTasksCount = tasks.filter(t => t.status === 'done').length;
   const completionRate = totalTasks > 0 ? Math.round((completedTasksCount / totalTasks) * 100) : 0;
 
-  // 2. Chart 1: Project Progress Data
-  // Build a bar chart structure: { project: 'Apollo', 'К выполнению': 2, 'В работе': 1, ... }
+  // 2. Диаграмма 1: Данные о ходе реализации проекта
+  // Строим структуру гистограммы: { project: 'Apollo', 'К выполнению': 2, 'В работе': 1, ... }
   const projectChartData = React.useMemo(() => {
     const statusKeys = {
       todo: 'К выполнению',
@@ -74,12 +74,12 @@ export const Dashboard = () => {
 
     return projects.map(proj => {
       const dataItem = { name: proj.name };
-      // Init all statuses with 0
+      // Инициализировать все статусы значением 0.
       Object.values(statusKeys).forEach(val => {
         dataItem[val] = 0;
       });
 
-      // Filter tasks for this project
+      // Фильтрация задач для этого проекта
       const projTasks = tasks.filter(t => t.project === proj.name);
       projTasks.forEach(task => {
         const label = statusKeys[task.status] || task.status;
@@ -90,19 +90,19 @@ export const Dashboard = () => {
     });
   }, [tasks, projects]);
 
-  // 3. Chart 2: Team Workload Data
-  // Build data showing count of tasks per user: { name: 'Charlie', tasks: 3 }
+  // 3. Диаграмма 2: Данные о рабочей нагрузке команды
+// Создание данных, показывающих количество задач на пользователя: { name: 'Charlie', tasks: 3 }
   const teamWorkloadData = React.useMemo(() => {
     return users.map(u => {
       const userTasksCount = tasks.filter(t => t.assigneeId === u.id && t.status !== 'done' && t.status !== 'deferred').length;
       return {
-        name: u.name.split(' ')[0], // Only first name
+        name: u.name.split(' ')[0], // Только имя
         'Активные задачи': userTasksCount
       };
     });
   }, [tasks, users]);
 
-  // Chart styling (colors from variables)
+  // Оформление диаграммы (цвета из переменных)
   const isDark = theme === 'dark';
   const gridColor = isDark ? '#223047' : '#e5e7eb';
   const labelColor = isDark ? '#9ca3af' : '#4b5563';
@@ -129,7 +129,7 @@ export const Dashboard = () => {
         </div>
       </div>
 
-      {/* KPIs Grid */}
+      {/* Сетка KPI*/}
       <div className="kpis-grid">
         <div className="kpi-card">
           <div className="kpi-header">
@@ -173,11 +173,11 @@ export const Dashboard = () => {
         </div>
       </div>
 
-      {/* Main Content Row */}
+      {/* Основная строка контента */}
       <div className="dashboard-row">
-        {/* Left Column: Charts */}
+        {/* Левая колонка: Диаграммы */}
         <div className="dashboard-charts-column">
-          {/* Chart 1: Project Progress */}
+          {/* Диаграмма 1: Ход выполнения проекта */}
           <div className="chart-card">
             <h3 className="chart-title">Прогресс по проектам</h3>
             <div className="chart-wrapper">
@@ -207,7 +207,7 @@ export const Dashboard = () => {
             </div>
           </div>
 
-          {/* Chart 2: Workload */}
+          {/* Диаграмма 2: Рабочая нагрузка */}
           <div className="chart-card">
             <h3 className="chart-title">Загрузка команды (активные задачи)</h3>
             <div className="chart-wrapper">
@@ -234,7 +234,7 @@ export const Dashboard = () => {
           </div>
         </div>
 
-        {/* Right Column: Feed and Notifications */}
+        {/* Правая колонка: Лента и Уведомления */}
         <div className="dashboard-feed-column">
           <div className="feed-card">
             <div className="feed-header">

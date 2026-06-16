@@ -20,20 +20,20 @@ const getInitialViewMode = () => {
 };
 
 const initialFilters = {
-  search: '',
-  project: '',
-  status: '',
-  priority: '',
-  assigneeId: '',
-  dateFilter: 'all' // 'all' | 'today' | 'week' | 'overdue'
+  search: "",
+  project: "",
+  status: "",
+  priority: "",
+  assigneeId: "",
+  dateFilter: "all", // "все" | "сегодня" | "неделя" | "просрочено"
 };
 
 const initialState = {
   theme: getInitialTheme(),
   viewMode: getInitialViewMode(),
   filters: initialFilters,
-  sortBy: 'createdAt', // 'createdAt' | 'updatedAt' | 'dueDate'
-  sortOrder: 'desc'
+  sortBy: "createdAt", // 'Созданный' | 'Обновленный' | 'Истекший срок'
+  sortOrder: "desc",
 };
 
 const uiSlice = createSlice({

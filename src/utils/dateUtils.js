@@ -3,7 +3,7 @@ export const formatDate = (dateString) => {
   const date = new Date(dateString);
   const now = new Date();
   
-  // Strip time for simple day comparison
+  // Сравнение только даты без учета времени
   const today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
   const target = new Date(date.getFullYear(), date.getMonth(), date.getDate());
   

@@ -21,24 +21,26 @@ export const Sidebar = () => {
   const currentUser = useSelector((state) => state.auth.currentUser);
   const theme = useSelector((state) => state.ui.theme);
   const tasks = useSelector((state) => state.tasks.tasks);
-  
+
   const [mobileOpen, setMobileOpen] = useState(false);
 
-  // Count active tasks for badge
-  const activeTasksCount = tasks.filter(t => t.status !== 'done' && t.status !== 'deferred').length;
+  // Подсчёт количества активных задач для получения значка.
+  const activeTasksCount = tasks.filter(
+    (t) => t.status !== "done" && t.status !== "deferred",
+  ).length;
 
   const handleLogout = () => {
     dispatch(logout());
-    navigate('/auth');
+    navigate("/auth");
   };
 
   const getRoleLabel = (role) => {
     const roles = {
-      admin: 'Администратор',
-      manager: 'Менеджер',
-      developer: 'Разработчик',
-      qa: 'Тестировщик',
-      guest: 'Наблюдатель'
+      admin: "Администратор",
+      manager: "Менеджер",
+      developer: "Разработчик",
+      qa: "Тестировщик",
+      guest: "Наблюдатель",
     };
     return roles[role] || role;
   };
@@ -47,7 +49,7 @@ export const Sidebar = () => {
 
   return (
     <>
-      <button 
+      <button
         className="mobile-toggle-btn"
         onClick={() => setMobileOpen(!mobileOpen)}
         aria-label="Toggle Menu"
@@ -55,7 +57,7 @@ export const Sidebar = () => {
         {mobileOpen ? <X size={20} /> : <Menu size={20} />}
       </button>
 
-      <aside className={`sidebar ${mobileOpen ? 'mobile-open' : ''}`}>
+      <aside className={`sidebar ${mobileOpen ? "mobile-open" : ""}`}>
         <div className="sidebar-header">
           <div className="sidebar-logo">
             <span className="logo-icon"></span>
@@ -64,18 +66,18 @@ export const Sidebar = () => {
         </div>
 
         <nav className="sidebar-nav">
-          <NavLink 
-            to="/" 
-            className={({ isActive }) => `nav-item ${isActive ? 'active' : ''}`}
+          <NavLink
+            to="/"
+            className={({ isActive }) => `nav-item ${isActive ? "active" : ""}`}
             onClick={() => setMobileOpen(false)}
           >
             <LayoutDashboard size={18} />
             <span>Панель управления</span>
           </NavLink>
-          
-          <NavLink 
-            to="/tasks" 
-            className={({ isActive }) => `nav-item ${isActive ? 'active' : ''}`}
+
+          <NavLink
+            to="/tasks"
+            className={({ isActive }) => `nav-item ${isActive ? "active" : ""}`}
             onClick={() => setMobileOpen(false)}
           >
             <CheckSquare size={18} />
@@ -98,17 +100,21 @@ export const Sidebar = () => {
           </div>
 
           <div className="sidebar-actions">
-            <button 
+            <button
               className="action-btn"
               onClick={() => dispatch(toggleTheme())}
-              title={theme === 'light' ? 'Включить темную тему' : 'Включить светлую тему'}
+              title={
+                theme === "light"
+                  ? "Включить темную тему"
+                  : "Включить светлую тему"
+              }
             >
-              {theme === 'light' ? <Moon size={16} /> : <Sun size={16} />}
+              {theme === "light" ? <Moon size={16} /> : <Sun size={16} />}
               <span>Тема</span>
             </button>
-            
-            <button 
-              className="action-btn logout" 
+
+            <button
+              className="action-btn logout"
               onClick={handleLogout}
               title="Выйти"
             >
@@ -118,9 +124,12 @@ export const Sidebar = () => {
           </div>
         </div>
       </aside>
-      
+
       {mobileOpen && (
-        <div className="sidebar-overlay" onClick={() => setMobileOpen(false)}></div>
+        <div
+          className="sidebar-overlay"
+          onClick={() => setMobileOpen(false)}
+        ></div>
       )}
     </>
   );

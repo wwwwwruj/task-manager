@@ -1,7 +1,7 @@
 import { createSlice } from '@reduxjs/toolkit';
 import { MOCK_USERS } from '../../utils/mockData';
 
-// Load list of users (persistent mock database of accounts)
+// Загрузка списка пользователей (постоянная имитационная база данных учетных записей)
 const loadSavedUsersList = () => {
   try {
     const saved = localStorage.getItem('tm_users_list');
@@ -13,17 +13,17 @@ const loadSavedUsersList = () => {
 
 const savedUsers = loadSavedUsersList();
 
-// Try to load initial user from localStorage
+// Попытка загрузить начального пользователя из localStorage
 const loadSavedUser = (usersList) => {
   try {
     const saved = localStorage.getItem('tm_current_user');
     if (saved) {
       const parsed = JSON.parse(saved);
-      // Find updated user in current user list
+      // Проверка, существует ли пользователь в списке пользователей
       const updatedUser = usersList.find(u => u.id === parsed.id);
       if (updatedUser) return updatedUser;
     }
-    return usersList[1]; // Default to Bob Jones (Manager) for demo
+    return usersList[1]; // Возвращаем пользователя с индексом 1 по умолчанию (например, "Марьям Аблахатова")
   } catch (e) {
     return usersList[1];
   }
@@ -40,7 +40,7 @@ const authSlice = createSlice({
   name: 'auth',
   initialState,
   reducers: {
-    // Demo quick login (just click on profile)
+    // Демонстрационный быстрый вход в систему (просто нажмите на профиль)
     login: (state, action) => {
       const user = state.users.find(u => u.id === action.payload);
       if (user) {
@@ -49,7 +49,7 @@ const authSlice = createSlice({
         localStorage.setItem('tm_current_user', JSON.stringify(user));
       }
     },
-    // Standard Credentials Login
+    // Стандартная аутентификация по учетным данным
     loginWithCredentials: (state, action) => {
       const { username, password } = action.payload;
       const user = state.users.find(
@@ -63,7 +63,7 @@ const authSlice = createSlice({
         state.error = 'Неверное имя пользователя или пароль';
       }
     },
-    // Registration of a new user
+    // Регистрация нового пользователя
     registerUser: (state, action) => {
       const { name, username, email, password, role } = action.payload;
       
@@ -76,7 +76,7 @@ const authSlice = createSlice({
         return;
       }
 
-      // Generate avatar initials (e.g. "Марьям Аблахатова" -> "МА")
+      // Генерация аватара на основе имени пользователя
       const words = name.trim().split(' ');
       let avatar = '';
       if (words.length > 0) {
@@ -89,7 +89,7 @@ const authSlice = createSlice({
       }
       avatar = avatar || '??';
 
-      // Generate next numeric ID
+      // Генерация следующего числового ID
       const numericIds = state.users
         .map(u => parseInt(u.id))
         .filter(id => !isNaN(id));

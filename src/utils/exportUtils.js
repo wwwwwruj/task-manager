@@ -46,7 +46,7 @@ export const exportTasksToCSV = (tasks, usersMap) => {
     ];
   });
 
-  const csvContent = '\uFEFF' + [ // Add BOM for Excel UTF-8 support
+  const csvContent = '\uFEFF' + [ // Добавить спецификацию для Excel с поддержкой UTF-8
     headers.join(';'),
     ...rows.map(row => row.join(';'))
   ].join('\n');

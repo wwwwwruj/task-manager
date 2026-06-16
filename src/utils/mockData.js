@@ -1,4 +1,4 @@
-// Helper to get relative dates
+// Вспомогательная функция для получения даты с отступом
 const getDateOffset = (days) => {
   const date = new Date();
   date.setDate(date.getDate() + days);
@@ -26,8 +26,8 @@ export const INITIAL_TASKS = [
     title: 'Реализовать OAuth2 авторизацию для API',
     description: 'Необходимо настроить JWT-токены, генерацию refresh-токенов и защиту маршрутов API. Интегрировать с Auth0 или локальным сервисом Keycloak.',
     project: 'Apollo Portal',
-    status: 'progress', // 'todo' | 'progress' | 'review' | 'done' | 'deferred'
-    priority: 'high', // 'low' | 'medium' | 'high'
+    status: 'progress', // 'К выполнению' | 'В работе' | 'На проверке' | 'Завершена' | 'Отложена'
+    priority: 'high', // 'Низкий' | 'Средний' | 'Высокий'
     creatorId: '2', // Боб (Manager)
     assigneeId: '3', // Чарли (Developer)
     coAssignees: ['1'], // Марьям (Admin)

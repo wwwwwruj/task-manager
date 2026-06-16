@@ -28,7 +28,7 @@ export const TasksList = () => {
   const dispatch = useDispatch();
   const navigate = useNavigate();
 
-  // State selectors
+  // Средства выбора состояний
   const tasks = useSelector((state) => state.tasks.tasks);
   const projects = useSelector((state) => state.tasks.projects);
   const users = useSelector((state) => state.auth.users);
@@ -40,7 +40,7 @@ export const TasksList = () => {
   const sortBy = useSelector((state) => state.ui.sortBy);
   const sortOrder = useSelector((state) => state.ui.sortOrder);
 
-  // Local state for Create Task Modal
+  // Локальное состояние для создания модального задания
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [newTitle, setNewTitle] = useState('');
   const [newDesc, setNewDesc] = useState('');
@@ -51,10 +51,10 @@ export const TasksList = () => {
   const [newDueDate, setNewDueDate] = useState('');
   const [newTagsString, setNewTagsString] = useState('');
 
-  // Role permissions
+  // Права доступа
   const canCreateTask = currentUser?.role !== 'guest';
 
-  // Users mapping for rendering
+  // Сопоставление пользователей для отображения
   const usersMap = React.useMemo(() => {
     return users.reduce((acc, user) => {
       acc[user.id] = user;
@@ -62,10 +62,10 @@ export const TasksList = () => {
     }, {});
   }, [users]);
 
-  // Filter tasks
+  // Фильтрация задач на основе выбранных фильтров
   const filteredTasks = React.useMemo(() => {
     return tasks.filter(task => {
-      // 1. Search text
+      // 1. Поиск по тексту
       if (filters.search) {
         const searchLower = filters.search.toLowerCase();
         const matchesTitle = task.title.toLowerCase().includes(searchLower);
@@ -74,19 +74,19 @@ export const TasksList = () => {
         if (!matchesTitle && !matchesDesc && !matchesId) return false;
       }
 
-      // 2. Project
+      // 2. проект
       if (filters.project && task.project !== filters.project) return false;
 
-      // 3. Status
+      // 3. статус
       if (filters.status && task.status !== filters.status) return false;
 
-      // 4. Priority
+      // 4. Приоритет
       if (filters.priority && task.priority !== filters.priority) return false;
 
-      // 5. Assignee
+      // 5. Исполнитель
       if (filters.assigneeId && task.assigneeId !== filters.assigneeId) return false;
 
-      // 6. Due date filter
+      // 6. Фильтр дедлайна
       if (filters.dateFilter !== 'all') {
         const todayStr = new Date().toISOString().split('T')[0];
         
@@ -109,7 +109,7 @@ export const TasksList = () => {
     });
   }, [tasks, filters]);
 
-  // Sort tasks
+  // Сортировка задач на основе выбранных критериев
   const sortedTasks = React.useMemo(() => {
     const sorted = [...filteredTasks];
     sorted.sort((a, b) => {
@@ -117,7 +117,7 @@ export const TasksList = () => {
       let valB = b[sortBy] || '';
 
       if (sortBy === 'dueDate') {
-        // Handle empty due dates
+        // Если у задачи нет дедлайна, она считается "позже" других задач
         if (!valA) return 1;
         if (!valB) return -1;
       }
@@ -141,7 +141,7 @@ export const TasksList = () => {
     exportTasksToCSV(sortedTasks, usersMap);
   };
 
-  // Create Task Action
+  // Создание новой задачи
   const handleCreateTask = (e) => {
     e.preventDefault();
     if (!newTitle.trim()) return;
@@ -164,7 +164,7 @@ export const TasksList = () => {
 
     dispatch(addTask({ task: taskPayload, currentUser }));
 
-    // Reset Form & Close
+    // Сброс формы и закрытие модального окна
     setNewTitle('');
     setNewDesc('');
     setNewAssignee('');
@@ -183,7 +183,7 @@ export const TasksList = () => {
     }
   };
 
-  // Kanban Columns configuration
+  // Конфигурация столбцов Kanban
   const columns = [
     { id: 'todo', title: 'К выполнению', count: sortedTasks.filter(t => t.status === 'todo').length },
     { id: 'progress', title: 'В работе', count: sortedTasks.filter(t => t.status === 'progress').length },
@@ -199,19 +199,19 @@ export const TasksList = () => {
           <h1 className="page-title">Задачи</h1>
           <p className="page-subtitle">Просмотр, создание и фильтрация задач</p>
         </div>
-        
+
         <div className="tasks-header-actions">
-          <button 
-            className="btn btn-secondary" 
+          <button
+            className="btn btn-secondary"
             onClick={handleExportCSV}
             title="Экспортировать текущий список задач в CSV"
           >
             <Download size={16} />
             Экспорт CSV
           </button>
-          
+
           {canCreateTask && (
-            <button 
+            <button
               className="btn btn-primary"
               onClick={() => setIsModalOpen(true)}
             >
@@ -222,20 +222,20 @@ export const TasksList = () => {
         </div>
       </div>
 
-      {/* Filter and Search Bar */}
+      {/* Фильтры и строка поиска */}
       <div className="filters-section">
         <div className="search-box">
           <Search size={16} className="search-icon" />
-          <input 
-            type="text" 
+          <input
+            type="text"
             placeholder="Поиск по названию, описанию или ID..."
             value={filters.search}
-            onChange={(e) => handleFilterChange('search', e.target.value)}
+            onChange={(e) => handleFilterChange("search", e.target.value)}
           />
           {filters.search && (
-            <button 
+            <button
               className="search-clear-btn"
-              onClick={() => handleFilterChange('search', '')}
+              onClick={() => handleFilterChange("search", "")}
             >
               <X size={14} />
             </button>
@@ -243,22 +243,24 @@ export const TasksList = () => {
         </div>
 
         <div className="filters-grid">
-          <select 
+          <select
             className="form-select select-sm"
             value={filters.project}
-            onChange={(e) => handleFilterChange('project', e.target.value)}
+            onChange={(e) => handleFilterChange("project", e.target.value)}
           >
             <option value="">Все проекты</option>
-            {projects.map(p => (
-              <option key={p.id} value={p.name}>{p.name}</option>
+            {projects.map((p) => (
+              <option key={p.id} value={p.name}>
+                {p.name}
+              </option>
             ))}
           </select>
 
-          {viewMode === 'list' && (
-            <select 
+          {viewMode === "list" && (
+            <select
               className="form-select select-sm"
               value={filters.status}
-              onChange={(e) => handleFilterChange('status', e.target.value)}
+              onChange={(e) => handleFilterChange("status", e.target.value)}
             >
               <option value="">Все статусы</option>
               <option value="todo">К выполнению</option>
@@ -269,10 +271,10 @@ export const TasksList = () => {
             </select>
           )}
 
-          <select 
+          <select
             className="form-select select-sm"
             value={filters.priority}
-            onChange={(e) => handleFilterChange('priority', e.target.value)}
+            onChange={(e) => handleFilterChange("priority", e.target.value)}
           >
             <option value="">Все приоритеты</option>
             <option value="low">Низкий</option>
@@ -280,21 +282,23 @@ export const TasksList = () => {
             <option value="high">Высокий</option>
           </select>
 
-          <select 
+          <select
             className="form-select select-sm"
             value={filters.assigneeId}
-            onChange={(e) => handleFilterChange('assigneeId', e.target.value)}
+            onChange={(e) => handleFilterChange("assigneeId", e.target.value)}
           >
             <option value="">Все исполнители</option>
-            {users.map(u => (
-              <option key={u.id} value={u.id}>{u.name}</option>
+            {users.map((u) => (
+              <option key={u.id} value={u.id}>
+                {u.name}
+              </option>
             ))}
           </select>
 
-          <select 
+          <select
             className="form-select select-sm"
             value={filters.dateFilter}
-            onChange={(e) => handleFilterChange('dateFilter', e.target.value)}
+            onChange={(e) => handleFilterChange("dateFilter", e.target.value)}
           >
             <option value="all">Любой срок</option>
             <option value="overdue">Просроченные</option>
@@ -306,7 +310,7 @@ export const TasksList = () => {
         <div className="filters-bottom-row">
           <div className="sort-controls">
             <span className="sort-label">Сортировка:</span>
-            <select 
+            <select
               className="form-select select-xs"
               value={sortBy}
               onChange={(e) => dispatch(setSorting({ sortBy: e.target.value }))}
@@ -315,10 +319,12 @@ export const TasksList = () => {
               <option value="updatedAt">Дата обновления</option>
               <option value="dueDate">Срок выполнения</option>
             </select>
-            <select 
+            <select
               className="form-select select-xs"
               value={sortOrder}
-              onChange={(e) => dispatch(setSorting({ sortOrder: e.target.value }))}
+              onChange={(e) =>
+                dispatch(setSorting({ sortOrder: e.target.value }))
+              }
             >
               <option value="desc">По убыванию</option>
               <option value="asc">По возрастанию</option>
@@ -326,16 +332,16 @@ export const TasksList = () => {
           </div>
 
           <div className="view-toggle-controls">
-            <button 
-              className={`toggle-btn ${viewMode === 'list' ? 'active' : ''}`}
-              onClick={() => dispatch(setViewMode('list'))}
+            <button
+              className={`toggle-btn ${viewMode === "list" ? "active" : ""}`}
+              onClick={() => dispatch(setViewMode("list"))}
               title="Список"
             >
               <ListIcon size={14} />
             </button>
-            <button 
-              className={`toggle-btn ${viewMode === 'kanban' ? 'active' : ''}`}
-              onClick={() => dispatch(setViewMode('kanban'))}
+            <button
+              className={`toggle-btn ${viewMode === "kanban" ? "active" : ""}`}
+              onClick={() => dispatch(setViewMode("kanban"))}
               title="Kanban доска"
             >
               <LayoutGrid size={14} />
@@ -343,7 +349,7 @@ export const TasksList = () => {
           </div>
         </div>
 
-        {Object.values(filters).some(val => val !== '' && val !== 'all') && (
+        {Object.values(filters).some((val) => val !== "" && val !== "all") && (
           <div className="active-filters-row">
             <button className="clear-filters-btn" onClick={handleClearFilters}>
               Сбросить фильтры
@@ -352,9 +358,9 @@ export const TasksList = () => {
         )}
       </div>
 
-      {/* Main Views */}
-      {viewMode === 'list' ? (
-        /* LIST VIEW */
+      {/* Основные виды */}
+      {viewMode === "list" ? (
+        /* просмотр списка */
         <div className="list-view-container">
           {sortedTasks.length === 0 ? (
             <div className="empty-state">
@@ -362,22 +368,18 @@ export const TasksList = () => {
             </div>
           ) : (
             <div className="list-view-grid">
-              {sortedTasks.map(task => (
-                <TaskItem 
-                  key={task.id} 
-                  task={task} 
-                  usersMap={usersMap}
-                />
+              {sortedTasks.map((task) => (
+                <TaskItem key={task.id} task={task} usersMap={usersMap} />
               ))}
             </div>
           )}
         </div>
       ) : (
-        /* KANBAN BOARD VIEW */
+        /* ПРОСМОТР ДОСКИ КАНБАН */
         <div className="kanban-board-container">
           <div className="kanban-columns">
-            {columns.map(col => {
-              const colTasks = sortedTasks.filter(t => t.status === col.id);
+            {columns.map((col) => {
+              const colTasks = sortedTasks.filter((t) => t.status === col.id);
               return (
                 <div key={col.id} className="kanban-column">
                   <div className="kanban-column-header">
@@ -391,10 +393,10 @@ export const TasksList = () => {
                         <span>Нет задач</span>
                       </div>
                     ) : (
-                      colTasks.map(task => (
-                        <TaskItem 
-                          key={task.id} 
-                          task={task} 
+                      colTasks.map((task) => (
+                        <TaskItem
+                          key={task.id}
+                          task={task}
                           usersMap={usersMap}
                         />
                       ))
@@ -407,19 +409,19 @@ export const TasksList = () => {
         </div>
       )}
 
-      {/* Create Task Modal */}
-      <Modal 
-        isOpen={isModalOpen} 
-        onClose={() => setIsModalOpen(false)} 
+      {/* Модальное окно создания задачи */}
+      <Modal
+        isOpen={isModalOpen}
+        onClose={() => setIsModalOpen(false)}
         title="Создать новую задачу"
       >
         <form onSubmit={handleCreateTask} className="create-task-form">
           <div className="form-group">
             <label className="form-label">Название задачи *</label>
-            <input 
-              type="text" 
-              className="form-input" 
-              required 
+            <input
+              type="text"
+              className="form-input"
+              required
               placeholder="Например: Сверстать мобильный хедер"
               value={newTitle}
               onChange={(e) => setNewTitle(e.target.value)}
@@ -428,8 +430,8 @@ export const TasksList = () => {
 
           <div className="form-group">
             <label className="form-label">Описание</label>
-            <textarea 
-              className="form-input form-textarea" 
+            <textarea
+              className="form-input form-textarea"
               placeholder="Подробное техническое задание..."
               value={newDesc}
               onChange={(e) => setNewDesc(e.target.value)}
@@ -439,20 +441,22 @@ export const TasksList = () => {
           <div className="form-row">
             <div className="form-group flex-1">
               <label className="form-label">Проект *</label>
-              <select 
-                className="form-select" 
+              <select
+                className="form-select"
                 value={newProject}
                 onChange={(e) => setNewProject(e.target.value)}
               >
-                {projects.map(p => (
-                  <option key={p.id} value={p.name}>{p.name}</option>
+                {projects.map((p) => (
+                  <option key={p.id} value={p.name}>
+                    {p.name}
+                  </option>
                 ))}
               </select>
             </div>
 
             <div className="form-group flex-1">
               <label className="form-label">Приоритет</label>
-              <select 
+              <select
                 className="form-select"
                 value={newPriority}
                 onChange={(e) => setNewPriority(e.target.value)}
@@ -467,23 +471,25 @@ export const TasksList = () => {
           <div className="form-row">
             <div className="form-group flex-1">
               <label className="form-label">Исполнитель</label>
-              <select 
+              <select
                 className="form-select"
                 value={newAssignee}
                 onChange={(e) => setNewAssignee(e.target.value)}
               >
                 <option value="">Не назначен</option>
-                {users.map(u => (
-                  <option key={u.id} value={u.id}>{u.name}</option>
+                {users.map((u) => (
+                  <option key={u.id} value={u.id}>
+                    {u.name}
+                  </option>
                 ))}
               </select>
             </div>
 
             <div className="form-group flex-1">
               <label className="form-label">Дедлайн (Срок)</label>
-              <input 
-                type="date" 
-                className="form-input" 
+              <input
+                type="date"
+                className="form-input"
                 value={newDueDate}
                 onChange={(e) => setNewDueDate(e.target.value)}
               />
@@ -493,11 +499,11 @@ export const TasksList = () => {
           <div className="form-group">
             <label className="form-label">Соисполнители</label>
             <div className="co-assignees-selector">
-              {users.map(u => (
+              {users.map((u) => (
                 <button
                   key={u.id}
                   type="button"
-                  className={`co-assignee-tag ${newCoAssignees.includes(u.id) ? 'active' : ''}`}
+                  className={`co-assignee-tag ${newCoAssignees.includes(u.id) ? "active" : ""}`}
                   onClick={() => handleCoAssigneeToggle(u.id)}
                 >
                   {u.name}
@@ -508,9 +514,9 @@ export const TasksList = () => {
 
           <div className="form-group">
             <label className="form-label">Теги (через запятую)</label>
-            <input 
-              type="text" 
-              className="form-input" 
+            <input
+              type="text"
+              className="form-input"
               placeholder="UI, Релиз, Баг"
               value={newTagsString}
               onChange={(e) => setNewTagsString(e.target.value)}
@@ -518,9 +524,9 @@ export const TasksList = () => {
           </div>
 
           <div className="modal-actions-footer">
-            <button 
-              type="button" 
-              className="btn btn-secondary" 
+            <button
+              type="button"
+              className="btn btn-secondary"
               onClick={() => setIsModalOpen(false)}
             >
               Отмена
